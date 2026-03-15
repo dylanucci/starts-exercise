@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
@@ -10,7 +11,6 @@ namespace ConsoleApp1
     public class Matriz
     {
         public object[,] array { get; set; } = null!;
-        private int _starsCount { get; set; }
         public int columnCount { get; set; }
         public int fieldCount { get; set; } 
 
@@ -19,9 +19,17 @@ namespace ConsoleApp1
             this.array = array;
             this.columnCount = columnCount;
             this.fieldCount = fieldCount;
+
+            for (int i = 0; i < this.fieldCount; i++)
+            {
+                for (int j = 0; j < this.columnCount; j++)
+                {
+                    setValue(i, j, "x");
+                }
+            }
         }
 
-        public void printArray()
+        public string printArray(object[,] anyArray)
         {
             string result = "";
 
@@ -29,16 +37,93 @@ namespace ConsoleApp1
             {
                 for (int j = 0; j < columnCount; j++)
                 {
-                    result += $"{array[i, j]} ";
+                    result += $"{anyArray[i, j]} ";
                 }
                 result += $"\n";
             }
-            Console.WriteLine(result);
+            return result;
         }
-        public string getStars()
+        public string printWithStars()
         {
-            if (array == null) throw new Exception("el array esta vacio");
-            throw new NotImplementedException();
+            object[,] arrayWithStars = new object[fieldCount, columnCount];
+
+
+            var result = printArray(array);
+
+            for (int i = 0; i < fieldCount; i++)
+            {
+                for (int j = 0; j < columnCount; j++)
+                {
+                    var dictio = getCords(i, j);
+                    var sumResult = 0;
+
+                    sumResult += (int)array[i, j];
+
+                    foreach (var kv in dictio)
+                    {
+                        try
+                        {
+                            dictio.TryGetValue(kv.Key, out Cord cord);
+                            var num = (int)array[cord.xPosition, cord.yPosition];
+                            sumResult += num;
+
+                        }
+                        catch (Exception ex)
+                        {
+                            dictio.Remove(kv.Key);
+                        }
+                    }
+
+                    if (isThereStar(sumResult)) arrayWithStars[i, j] = "*";
+                    else arrayWithStars[i, j] = "x";    
+                }  
+            }
+
+            var mid = columnCount / 2;
+
+            for (int i = 0; i<mid; i++)
+            {
+                result += $"  |\n" ;
+            }
+            result += @"  \/" + $"\n";
+            var resultWithStars = printArray(arrayWithStars);
+            result += resultWithStars;
+
+            return result;
         }
+
+        public void setValue(int x, int y, object value)
+        {
+            array[x, y] = value;
+        }
+
+
+        private bool isThereStar(int num)
+        {
+            if (num / 5 > 10) return true;
+            else return false;
+        }
+
+        private Dictionary<int, Cord> getCords(int x, int y)
+        {
+            var dictio = new Dictionary<int, Cord>();
+
+            var upField = x - 1;
+            var downField = x + 1;
+
+            dictio.Add(1, new Cord(upField, y));
+            dictio.Add(2, new Cord(downField, y));
+
+            dictio.Add(3, new Cord(upField, y + 1));
+            dictio.Add(4, new Cord(upField, y - 1));
+
+            dictio.Add(5, new Cord(downField, y + 1));
+            dictio.Add(6, new Cord(downField, y - 1));
+            dictio.Add(7, new Cord(x, y + 1));
+            dictio.Add(8, new Cord(x, y - 1));
+
+            return dictio;
+        }
+
     }
 }
